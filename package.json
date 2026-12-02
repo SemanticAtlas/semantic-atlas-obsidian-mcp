@@ -1,0 +1,41 @@
+{
+  "name": "semantic-atlas-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Connect local MCP clients to selected notes and the Semantic Atlas index.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SemanticAtlas/semantic-atlas-mcp.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src tests manifest.json",
+    "test:community": "node --test scripts/check-community.test.mjs",
+    "check:community": "node scripts/check-community.mjs",
+    "check:reproducible": "node scripts/check-reproducible.mjs",
+    "docs:llms": "node scripts/build-llms.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-obsidianmd": "0.6.0",
+    "globals": "17.14.0",
+    "obsidian": "1.14.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

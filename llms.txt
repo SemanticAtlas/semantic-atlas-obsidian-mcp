@@ -1,0 +1,6 @@
+# Semantic Atlas MCP
+
+Optional desktop-only MCP companion for Semantic Atlas.
+
+- [README](README.md)
+- [Architecture and compatibility](docs/ARCHITECTURE.md)

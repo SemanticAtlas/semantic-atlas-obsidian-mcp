@@ -1,0 +1,47 @@
+# Semantic Atlas MCP companion
+
+An optional **desktop-only** Obsidian plugin exposing a local MCP Streamable HTTP endpoint backed by Semantic Atlas. The companion is separate from the mobile-compatible plugin and requires a Semantic Atlas build with the `read-api-v1` discovery contract (introduced in [commit 2318f8c](https://github.com/SemanticAtlas/semantic-atlas-obsidian/commit/2318f8c)). Both plugins must be enabled in the same open vault. The server is stopped after every Obsidian start and when the companion is disabled.
+
+## Build and install
+
+From the repository root, run `npm ci` and `npm run build`. Install the main Semantic Atlas build in its own plugin folder as usual. Copy `main.js`, `manifest.json`, and `styles.css` into the vault's `.obsidian/plugins/semantic-atlas-mcp/` folder. This is a separate plugin. It has not yet been published to the community directory. Restart or reload plugins when it is safe to do so.
+
+In **Settings → Semantic Atlas MCP**:
+
+1. Create a long, random secret in Obsidian's secret storage and select it. Use a unique random token with at least 32 characters. The setting stores the secret's identifier, not its value.
+2. Enter authorized folder paths, one per line. An empty list grants no access. A single `.` authorizes all normal Markdown notes in the vault. Hidden paths, including the Obsidian configuration folder, are always excluded. Folder matching uses path boundaries; paths containing traversal are rejected.
+3. Choose **Read only** (default), or **Read and propose edits**. Changes to settings stop the server. Select **Start** when ready. The port defaults to 27124.
+4. Configure an MCP client supporting Streamable HTTP with endpoint `http://127.0.0.1:27124/mcp` and `Authorization: Bearer <secret value>`. Client setup differs: some support only stdio, OAuth or remote endpoints. The server offers a fixed Bearer token and does not implement OAuth or direct internet access; check client compatibility. Keep client configuration containing the token private.
+
+Loopback limits network exposure but other processes running as the same user may be able to access the token or endpoint. Origin and Host validation mitigate browser-origin attacks. A local client can still send returned data to a remote model provider; inspect the client's privacy settings. The server does not log note content, queries, or tokens.
+
+## Tools and approval
+
+- `index_status`: index phase and readiness; total indexed count only when the whole vault is authorized.
+- `semantic_search`: hybrid search using Semantic Atlas, filtered to authorized folders. Filtering occurs after fetching up to 100 global candidates, so results can be incomplete.
+- `related_notes`: related indexed notes filtered to authorized folders.
+- `read_note`: read one authorized Markdown note, bounded to 100,000 characters.
+- `propose_edit`: in read/write mode only, propose replacing an existing authorized note; provide the exact original content and complete replacement. One proposal may await review at a time. This tool **never writes directly**.
+- `edit_status`: check whether a proposal is pending review, applied, rejected, cancelled, in conflict, or unknown. Proposals and their status are held only in memory.
+
+Obsidian shows additions and removals. The user must click **Apply**; closing the review rejects the proposal. The plugin checks the note's original content and open editor before applying via an atomic vault operation. If the note, permissions, server state or proposal changes, it refuses the write. Stopping the server cancels pending proposals. New notes, deletions and edits without human review are not supported.
+
+Search and related-note operations wait until indexing is no longer active. This avoids competing with a long-running indexing pass; reading authorized notes and checking status remain possible. No reindexing is started by the companion.
+
+
+Technical details and the compatibility contract are in [the documentation](docs/ARCHITECTURE.md).
+
+Development assistance: Assisted-by: AI.
+
+
+# Architecture and compatibility
+
+The Obsidian desktop companion is optional and uses no Node APIs in the main, mobile-compatible Semantic Atlas plugin. The vault workspace event `semantic-atlas:read-api-v1:discover` synchronously receives a callback. A loaded Semantic Atlas plugin invokes it with a version 1 object. The contract is described by `src/atlas-api.ts`; the corresponding provider lives in `semantic-atlas-obsidian/src/integration/read-api.ts`. Semantic Atlas commit `2318f8c` is the first provider. Do not silently change the shape or semantics of v1: add a new event and version for breaking changes.
+
+The provider exposes index phase and count, search paths and scores, and related paths and scores. It does not expose passages through this contract. The companion requests discovery on each operation, allowing either plugin to be loaded first and preventing reliance on a stale plugin reference. Semantic queries require the index to be ready and do not start an indexing pass.
+
+`src/server.ts` adapts the versioned API to MCP with a separate port for vault reads and reviewed edit proposals. It binds only to IPv4 loopback; validates host, origin and a bearer secret; bounds request and note sizes; and checks folder access before disclosure. Searching filters the top 100 candidates after ranking, so it is intentionally not an exhaustive search within selected folders. Semantic Atlas is free to change its internal implementation without exposing it through the transport.
+
+`src/main.ts` owns settings, server lifecycle, and the human review dialog. Read/write mode authorizes proposing a replacement for an existing note, not writing directly. The dialog displays a lossless line comparison. Approval checks the active editors and applies the replacement through `Vault.process` only if original content still matches. Permission changes or server shutdown cancel pending proposals. Proposals and their status are transient. Client connection and retrieval can disclose note contents to an external model if the client sends them onward.
+
+Run `npm run build`, `npm test`, `npm run lint`, `npm run test:community`, `npm run check:community`, and `npm run check:reproducible`. The community preflight is not a substitute for Obsidian's actual review. The SDK-based integration test starts a loopback server and exercises a real MCP client, including token, origin and host rejection, folder filtering, and the write-mode gate.
