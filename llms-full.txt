@@ -2,9 +2,16 @@
 
 An optional **desktop-only** Obsidian plugin exposing a local MCP Streamable HTTP endpoint backed by Semantic Atlas. The companion is separate from the mobile-compatible plugin and requires a Semantic Atlas build with the `read-api-v1` discovery contract (introduced in [commit 2318f8c](https://github.com/SemanticAtlas/semantic-atlas-obsidian/commit/2318f8c)). Both plugins must be enabled in the same open vault. The server is stopped after every Obsidian start and when the companion is disabled.
 
-## Build and install
+## Install
 
-From the repository root, run `npm ci` and `npm run build`. Install the main Semantic Atlas build in its own plugin folder as usual. Copy `main.js`, `manifest.json`, and `styles.css` into the vault's `.obsidian/plugins/semantic-atlas-mcp/` folder. This is a separate plugin. It has not yet been published to the community directory. Restart or reload plugins when it is safe to do so.
+This is a separate plugin, for computers, not yet in the community directory. It needs [Semantic Atlas](https://github.com/SemanticAtlas/semantic-atlas-obsidian) 0.1.0 or later, enabled in the same vault. **Preview versions** (starting with `0.1.0`) are GitHub pre-releases, for testers:
+
+- **With [BRAT](https://github.com/TfTHacker/obsidian42-brat)**: run **BRAT: Add a beta plugin for testing** for `SemanticAtlas/semantic-atlas-obsidian` (Semantic Atlas), then for `SemanticAtlas/semantic-atlas-obsidian-mcp` (this companion), and enable both in **Settings → Community plugins**.
+- **By hand**: download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/SemanticAtlas/semantic-atlas-obsidian-mcp/releases) into `<vault>/<config folder>/plugins/semantic-atlas-mcp/`, then enable the plugin.
+
+A preview may change or break: try it in a test vault first, and keep the server stopped when you do not use it. Report problems in the [issues](https://github.com/SemanticAtlas/semantic-atlas-obsidian-mcp/issues).
+
+For a development build, run `npm ci` and `npm run build` from the repository root, then copy the same three files into the plugin folder.
 
 In **Settings → Semantic Atlas MCP**:
 

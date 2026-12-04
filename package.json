@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SemanticAtlas/semantic-atlas-mcp.git"
+    "url": "https://github.com/SemanticAtlas/semantic-atlas-obsidian-mcp.git"
   },
   "engines": {
     "node": ">=22.12"
