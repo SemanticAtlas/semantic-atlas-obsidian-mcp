@@ -4,6 +4,11 @@ All notable changes are documented here according to [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+
+- Declare all four MCP behavior hints for each tool and an explicit empty input schema for index status.
+- Exercise all six tools and their advertised schemas and annotations through an MCP client.
+
 ## [0.1.0] - 2026-12-04
 
 First preview, a GitHub pre-release for testers (install with BRAT). Needs the Semantic Atlas plugin 0.1.0 or later in the same vault, on a computer. Not yet in the community directory.
