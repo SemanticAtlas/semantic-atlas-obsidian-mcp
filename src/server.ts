@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
+import manifest from '../manifest.json';
 import { allowed } from './access';
 import type { ReadApi } from './atlas-api';
 
@@ -33,7 +34,7 @@ function allowedOrigin(req: IncomingMessage, port: number): boolean {
 	return !origin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`;
 }
 function mcp(ports: ServerPorts): McpServer {
-	const server = new McpServer({ name: 'semantic-atlas', version: '0.1.0' });
+	const server = new McpServer({ name: 'semantic-atlas', version: manifest.version });
 	const check = (path: string) => { if (!allowed(path, ports.folders()) || !path.toLowerCase().endsWith('.md')) throw new Error('Note unavailable'); };
 	const api = () => { const result = ports.api(); if (!result || result.version !== 1) throw new Error('Semantic Atlas is unavailable'); return result; };
 	server.registerTool('index_status', { description: 'Get index status. Counts cover the entire vault and are returned only when all folders are authorized.', inputSchema: z.strictObject({}), annotations: readAnnotations }, () => {

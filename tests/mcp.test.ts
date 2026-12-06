@@ -6,6 +6,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { allowed, parseFolders } from '../src/access';
 import { startServer, type ServerPorts } from '../src/server';
 import { READ_API_DISCOVER } from '../src/atlas-api';
+import manifest from '../manifest.json';
 
 const secret = 'a'.repeat(48);
 let server: Server | undefined;
@@ -46,6 +47,7 @@ describe('MCP companion', () => {
 		const client = new Client({ name: 'test', version: '1.0.0' });
 		const transport = new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { authorization: `Bearer ${secret}` } } });
 		await client.connect(transport);
+		expect(client.getServerVersion()).toEqual({ name: 'semantic-atlas', version: manifest.version });
 		const { tools } = await client.listTools();
 		const names = ['index_status', 'semantic_search', 'related_notes', 'read_note', 'propose_edit', 'edit_status'];
 		expect(tools.map((tool) => tool.name).sort()).toEqual([...names].sort());

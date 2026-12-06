@@ -1,6 +1,6 @@
 {
   "name": "semantic-atlas-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Connect local MCP clients to selected notes and the Semantic Atlas index.",
   "type": "module",

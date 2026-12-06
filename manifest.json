@@ -1,7 +1,7 @@
 {
   "id": "semantic-atlas-mcp",
   "name": "Semantic Atlas MCP",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.11.4",
   "description": "Connect local MCP clients to selected notes and the Semantic Atlas index.",
   "author": "Sébastien Celles",
